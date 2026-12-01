@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-01T06:31:35.966767Z",
+  "_captured_run_id": "r_85db82d05d7847fea7506fe29986759c",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: Algorithm converged.",
+    "NOTE: Output dataset WORK.DEATH_OUT1 written with 60 observations."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

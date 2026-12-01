@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_log_regression",
+  "source_file": "log_regression.sas",
+  "source_blob_sha": "c50cde974fece9a015565a8059159c4fdbfbbd8a",
+  "source_commit": "6a44d7f8b7311c19bbededc56604c38c23b83b2d",
+  "notes": "Full analysis script; only the DATA step input changed: the CSV infile (not in the repo) is replaced by 60 inline datalines rows with the same 13 columns. All PROC steps are unchanged."
+}

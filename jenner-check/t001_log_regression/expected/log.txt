@@ -1,0 +1,146 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4
+5          *\ Data set was obtained from the UCI Machine Learning Repository:
+6
+7          *\https://archive.ics.uci.edu/ml/datasets/Heart+failure+clinical+records;
+8
+9          data heartf;
+10         	input age anaemia creatinine_p diab eject_f hbp plat serum_c serum_s sex smk
+11         		time Death_E;
+12         	datalines;
+73         ;
+74         run;
+NOTE: DATA WORK.HEARTF
+
+NOTE: Processing inline DATALINES (60 lines)
+
+NOTE: The data set WORK.HEARTF has 60 observations and 13 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+75
+76         proc univariate data=heartf;
+77         	var age plat creatinine_p;
+78         	histogram age plat creatinine_p;
+79         	probplot age plat creatinine_p;
+80         	ods select Histogram ProbPlot;
+81         run;
+NOTE: PROC UNIVARIATE
+NOTE: ODS plot written: ./ods_output/univariate_probplot_age.svg
+NOTE: ODS plot written: ./ods_output/univariate_histogram_age.svg
+NOTE: ODS plot written: ./ods_output/univariate_probplot_plat.svg
+NOTE: ODS plot written: ./ods_output/univariate_histogram_plat.svg
+NOTE: ODS plot written: ./ods_output/univariate_probplot_creatinine_p.svg
+NOTE: ODS plot written: ./ods_output/univariate_histogram_creatinine_p.svg
+82
+83         proc univariate data=heartf normal;
+84         	var age plat creatinine_p;
+85         	histogram age plat creatinine_p /normal;
+86         	ods select Histogram GoodnessOfFit TestsForNormality;
+87         run;
+NOTE: PROC UNIVARIATE
+NOTE: ODS plot written: ./ods_output/univariate_histogram_age1.svg
+NOTE: ODS plot written: ./ods_output/univariate_histogram_plat1.svg
+NOTE: ODS plot written: ./ods_output/univariate_histogram_creatinine_p1.svg
+88
+89         proc corr data=heartf;
+90         	var creatinine_p plat serum_c serum_s eject_f time age;
+91         	with Death_E;
+92         run;
+NOTE: PROC CORR data=WORK.HEARTF
+
+93
+94         /*smoking x death*/
+95         proc freq data=heartf;
+96         	tables smk*Death_E/chisq exact nocol norow;
+97         run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+98
+99         /*anaemia x death*/
+100        proc freq data=heartf;
+101        	tables anaemia*Death_E/chisq exact nocol norow;
+102        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+103
+104        /*diabetes x death*/
+105        proc freq data=heartf;
+106        	tables Death_E*diab/chisq exact nocol norow;
+107        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+108
+109        /*high bp x death*/
+110        proc freq data=heartf;
+111        	tables hbp*Death_E/chisq exact nocol norow;
+112        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+113
+114        /*sex x death*/
+115        proc freq data=heartf;
+116        	tables sex*Death_E/chisq exact nocol norow;
+117        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+118
+119        /*  */
+120        /* proc corr data=heartf; */
+121        /*    var creatinine_p plat serum_c serum_s eject_f time age; */
+122        /*    with Death_E; */
+123        /* run; */
+124        /*continuous variables x death*/
+125        proc means data=heartf N MEAN STD T PRT MAXDEC=2;
+126        	class Death_E;
+127        	var creatinine_p plat serum_c serum_s eject_f time age;
+128        run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+129
+130        /* serum_c serm_s eject_f time age */
+131        proc logistic data=heartf;
+132        	model Death_E=serum_c serum_s eject_f time age;
+133        	ods select ClassLevelInfo OddsRatios ParameterEstimates GlobalTests ModelInfo
+134        		FitStatistics;
+135        run;
+NOTE: PROC LOGISTIC data=WORK.HEARTF
+
+136
+137        * use backward selection on all main effects with same coding as before;
+138
+139        proc logistic data=heartf;
+140        	model Death_E=serum_c serum_s eject_f time age/selection=backward;
+141        	ods select ClassLevelInfo OddsRatios ParameterEstimates GlobalTests ModelInfo
+142        		FitStatistics;
+143        run;
+NOTE: PROC LOGISTIC data=WORK.HEARTF
+
+144
+145        proc genmod data=heartf;
+146        	model Death_E = serum_c eject_f time age/
+147        	dist = bin link = logit type1 type3;
+148        	ods select ModelInfo ModelFit ParameterEstimates Type1 ModelANOVA;
+149        run;
+NOTE: PROC GENMOD data=WORK.HEARTF
+
+NOTE: Algorithm converged.
+150
+151        proc logistic data=heartf desc;
+152        	model Death_E=serum_c eject_f time age;
+153        	output predprobs=individual out=death_out1;
+154        	ods select ClassLevelInfo OddsRatios ParameterEstimates GlobalTests ModelInfo
+155        		FitStatistics;
+156        run;
+NOTE: PROC LOGISTIC data=WORK.HEARTF
+
+NOTE: Output dataset WORK.DEATH_OUT1 written with 60 observations.
+157
+158        proc freq data=death_out1;
+159            tables Death_E * _into_/ nocol norow;
+160        run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
